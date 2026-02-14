@@ -2,7 +2,17 @@
 require_once (__DIR__ . '/orm/TransaksiORM.php');
 require_once (__DIR__ . '/orm/LayananORM.php');
 require_once 'helper.php';
-$list = TransaksiORM::findMany();
+
+$search = isset($_GET['q']) ? $_GET['q'] : '';
+
+if (!empty($search)) {
+    $list = TransaksiORM::where_any_is([
+        ['nama' => "%$search%"],
+        ['no_rm' => "%$search%"]
+    ], 'LIKE')->find_many();
+} else {
+    $list = TransaksiORM::findMany();
+}
 ?>
 
 <!DOCTYPE html>
@@ -28,6 +38,16 @@ $list = TransaksiORM::findMany();
 
     <span><a href="http://localhost/php/orm/form_tambah.php">[+] Tambah Data</a></span>
     <br><br>
+
+    <div class="search-box">
+        <form action="" method="GET">
+            <input type="text" name="q" placeholder="Cari Nama / No RM..." value="<?= htmlspecialchars($search) ?>">
+            <button type="submit">Cari Data</button>
+            <?php if($search): ?> 
+                <a href="http://localhost/php/orm/list_transaksi.php" style="margin-left:10px;">[Reset]</a> 
+            <?php endif; ?>
+        </form>
+    </div>
 
     <table>
         <tr style="background-color: #fffcf5">
